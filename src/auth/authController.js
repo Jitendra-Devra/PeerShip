@@ -121,6 +121,7 @@ const getUserProfile = asyncHandler(async (req, res) => {
     }
 
     res.status(200).json({
+      _id: user._id,
       username: user.username,
       email: user.email,
       phone: user.phone || null,
@@ -134,6 +135,7 @@ const getUserProfile = asyncHandler(async (req, res) => {
       profilePicture: profilePicture,
       walletBalance: user.walletBalance || "0.00",
       isGoogleUser: user.isGoogleUser || false,
+      isDeliveryPartner: user.verificationStatus === 'Approved',
       verificationStatus: user.verificationStatus,
       verificationDocuments: user.verificationDocuments,
     });

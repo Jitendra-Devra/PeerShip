@@ -83,10 +83,6 @@ const Navbar = ({ onSignInClick, onSignUpClick }) => {
         </Link>
         <Link
           to="/#about"
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-          }}
           className="text-white/90 py-2 hover:text-white transition-colors border-b-2 border-transparent hover:border-white"
         >
           About Us
@@ -96,6 +92,9 @@ const Navbar = ({ onSignInClick, onSignUpClick }) => {
         {isLoggedIn ? (
           // Show these when logged in
           <>
+            <Link to="/my-deliveries" className="text-white/90 py-2 hover:text-white transition-colors border-b-2 border-transparent hover:border-white">
+              My Deliveries
+            </Link>
               <Button
               onClick={() => (window.location.href = "/dashboard")}
               variant="outline"
@@ -183,7 +182,7 @@ const Navbar = ({ onSignInClick, onSignUpClick }) => {
                 Post a Delivery
               </Link>
               <Link
-                href="/About"
+                to="/#about"
                 className="block px-3 py-2 text-white/90 hover:text-white transition-colors border-b-2 border-transparent hover:border-white"
               >
                 About Us
@@ -193,6 +192,12 @@ const Navbar = ({ onSignInClick, onSignUpClick }) => {
                 {isLoggedIn ? (
                   // Mobile menu when logged in
                   <>
+                    <Link
+                      to="/my-deliveries"
+                      className="block px-3 py-2 text-white/90 hover:text-white transition-colors border-b-2 border-transparent hover:border-white"
+                    >
+                      My Deliveries
+                    </Link>
                     <Button
                       onClick={() => (window.location.href = "/profile")}
                       variant="outline"

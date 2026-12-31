@@ -1,147 +1,72 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { ArrowRight, MapPin, PackageCheck, ShieldCheck } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import LocationMapPicker from '../components/delivery/LocationMapPicker';
+
+const inputClass = 'mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100';
 
 const PostDeliveries = () => {
-  const [parcelName, setParcelName] = useState('');
-  const [sizeWeight, setSizeWeight] = useState('Small');
-  const [urgency, setUrgency] = useState('Normal');
-  const [additionalNotes, setAdditionalNotes] = useState('');
-  const [pickupLocation, setPickupLocation] = useState('');
-  const [dropOffLocation, setDropOffLocation] = useState('');
-  const [preferredPickupDateTime, setPreferredPickupDateTime] = useState('');
-  const [amount, setAmount] = useState('');
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    title: '', description: '', size: 'Small', weight: '', urgency: 'Normal',
+    pickupLocation: null, dropoffLocation: null, pickupTime: '', price: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const minDateTime = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const deliveryDetails = {
-      parcelName,
-      sizeWeight,
-      urgency,
-      additionalNotes,
-      pickupLocation,
-      dropOffLocation,
-      preferredPickupDateTime,
-      amount,
-    };
-    console.log('Delivery Details:', deliveryDetails);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+    if (!form.pickupLocation?.coordinates || !form.dropoffLocation?.coordinates) {
+      setError('Choose both pickup and drop-off points on the map.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await axios.post('/api/deliveries', {
+        ...form,
+        pickupLocation: form.pickupLocation?.address,
+        pickupCoordinates: form.pickupLocation?.coordinates,
+        dropoffLocation: form.dropoffLocation?.address,
+        dropoffCoordinates: form.dropoffLocation?.coordinates,
+        weight: form.weight ? Number(form.weight) : undefined,
+        price: Number(form.price),
+      });
+      navigate('/my-deliveries', { state: { notice: 'Your request is posted. Verified partners can now view and accept it.' } });
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Could not post your request. Check your connection and try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  return (
-    <>
-      <Navbar />
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-indigo-50 via-blue-50 to-white mx-auto">
-        <div className="rounded-2xl p-3 w-full transform transition-all">
-          <h2 className="text-3xl font-extrabold text-center bg-clip-text mb-8 text-[#007BFF]">
-            Post a Delivery
-          </h2>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* First Row: Parcel Name and Urgency */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Parcel Name</label>
-                <input
-                  type="text"
-                  value={parcelName}
-                  onChange={(e) => setParcelName(e.target.value)}
-                  className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-gray-50 hover:bg-white"
-                  placeholder="e.g., Documents, Laptop, Clothes"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Urgency</label>
-                <select
-                  value={urgency}
-                  onChange={(e) => setUrgency(e.target.value)}
-                  className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                  required
-                >
-                  <option value="Normal">Normal</option>
-                  <option value="Urgent">Urgent</option>
-                </select>
-              </div>
-            </div>
-            {/* Second Row: Pickup Location, Drop-off Location, and Preferred Pickup Date & Time */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Pickup Location</label>
-                <input
-                  type="text"
-                  value={pickupLocation}
-                  onChange={(e) => setPickupLocation(e.target.value)}
-                  className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                  placeholder="Auto-detect or manual entry"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Drop-off Location</label>
-                <input
-                  type="text"
-                  value={dropOffLocation}
-                  onChange={(e) => setDropOffLocation(e.target.value)}
-                  className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                  placeholder="Enter drop-off location"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Preferred Pickup Date & Time</label>
-                <input
-                  type="datetime-local"
-                  value={preferredPickupDateTime}
-                  onChange={(e) => setPreferredPickupDateTime(e.target.value)}
-                  className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                  required
-                />
-              </div>
-            </div>
-            {/* Third Row: You Have to Pay and Size & Weight */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Amount Suggested By AI</label>
-                <div className="w-full p-3 border border-gray-200 rounded-lg bg-white text-gray-600">
-                  You have to pay: {amount}
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Size & Weight</label>
-                <select
-                  value={sizeWeight}
-                  onChange={(e) => setSizeWeight(e.target.value)}
-                  className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                  required
-                >
-                  <option value="Small">Small</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Large">Large</option>
-                </select>
-              </div>
-            </div>
-            {/* Fourth Row: Additional Notes */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Additional Notes</label>
-              <textarea
-                value={additionalNotes}
-                onChange={(e) => setAdditionalNotes(e.target.value)}
-                className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                placeholder="e.g., Handle with care"
-                rows="4"
-              />
-            </div>
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                className="px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2"
-              >
-                Post Delivery
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </>
-  );
+  return <div className="min-h-screen bg-slate-50"><Navbar /><main className="mx-auto max-w-4xl px-4 pb-16 pt-24 sm:px-6">
+    <div className="mb-7"><p className="text-sm font-semibold text-blue-700">PeerShip request</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">Post a delivery</h1><p className="mt-2 text-sm text-slate-600">Share the route and offer. A verified PeerShip member can accept it and deliver your parcel.</p></div>
+    <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <section><div className="mb-4 flex items-center gap-2"><PackageCheck size={19} className="text-blue-600"/><h2 className="font-semibold text-slate-900">Parcel details</h2></div><div className="grid gap-4 sm:grid-cols-2">
+        <label className="text-sm font-medium text-slate-700 sm:col-span-2">What are you sending?<input className={inputClass} name="title" value={form.title} onChange={update} placeholder="For example, a document envelope" maxLength="100" required /></label>
+        <label className="text-sm font-medium text-slate-700 sm:col-span-2">Parcel description and handling notes<textarea className={inputClass} name="description" value={form.description} onChange={update} placeholder="Describe the item and any safe handling instructions" rows="3" maxLength="1000" required /></label>
+        <label className="text-sm font-medium text-slate-700">Package size<select className={inputClass} name="size" value={form.size} onChange={update}><option>Small</option><option>Medium</option><option>Large</option></select></label>
+        <label className="text-sm font-medium text-slate-700">Approx. weight (kg)<input className={inputClass} type="number" name="weight" value={form.weight} onChange={update} min="0.1" max="100" step="0.1" placeholder="Optional" /></label>
+      </div></section>
+
+      <section className="border-t border-slate-100 pt-6"><div className="mb-4 flex items-center gap-2"><MapPin size={19} className="text-blue-600"/><h2 className="font-semibold text-slate-900">Route and timing</h2></div><div className="grid gap-4 sm:grid-cols-2">
+        <div className="text-sm font-medium text-slate-700">Pickup location<LocationMapPicker label="Pickup location" value={form.pickupLocation} onChange={(pickupLocation) => setForm((current) => ({ ...current, pickupLocation }))}/></div>
+        <div className="text-sm font-medium text-slate-700">Drop-off location<LocationMapPicker label="Drop-off location" value={form.dropoffLocation} onChange={(dropoffLocation) => setForm((current) => ({ ...current, dropoffLocation }))}/></div>
+        <label className="text-sm font-medium text-slate-700">Preferred pickup time<input className={inputClass} type="datetime-local" name="pickupTime" value={form.pickupTime} onChange={update} min={minDateTime} required /></label>
+        <label className="text-sm font-medium text-slate-700">Urgency<select className={inputClass} name="urgency" value={form.urgency} onChange={update}><option value="Normal">Flexible</option><option value="Urgent">Urgent</option></select></label>
+      </div><p className="mt-3 text-xs leading-5 text-slate-500">Pin each entrance or handoff point on the map. Verified partners see these exact points after verification. Don’t include private access codes or payment details.</p></section>
+
+      <section className="border-t border-slate-100 pt-6"><div className="mb-4 flex items-center gap-2"><ShieldCheck size={19} className="text-blue-600"/><h2 className="font-semibold text-slate-900">Your delivery offer</h2></div><label className="block text-sm font-medium text-slate-700">Amount offered (₹)<input className={inputClass} type="number" name="price" value={form.price} onChange={update} min="1" max="1000000" step="1" placeholder="Enter the amount you’ll pay the partner" required /></label><p className="mt-2 text-xs text-slate-500">The offer is visible to partners before they accept. Payments and in-app payouts are not connected yet.</p></section>
+
+      {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
+      <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end"><button type="button" onClick={() => navigate(-1)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Go back</button><button type="submit" disabled={submitting} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Posting request…' : 'Post delivery request'}{!submitting && <ArrowRight size={16}/>}</button></div>
+    </form>
+  </main></div>;
 };
 
 export default PostDeliveries;

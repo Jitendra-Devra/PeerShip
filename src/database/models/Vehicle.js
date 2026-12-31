@@ -47,7 +47,6 @@ vehicleSchema.post('save', async function() {
   try {
     // Find the user and update their partner details
     await User.findByIdAndUpdate(this.userId, { 
-      isDeliveryPartner: true,
       'partnerDetails.vehicleType': this.type
     });
   } catch (error) {

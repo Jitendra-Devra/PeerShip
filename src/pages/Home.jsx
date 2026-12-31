@@ -72,7 +72,7 @@ const Home = () => {
       <Hero />
       <Features />
       <HowItWorks />
-      <div id="about">
+      <div id="about" className="scroll-mt-24">
         <About />
       </div>
       <Review />
