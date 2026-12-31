@@ -8,6 +8,7 @@ import SettingsPage from "./pages/SettingsPage";
 import ResetPasswordForm from "./components/ResetPassword";
 import ExploreDeliveries from "./pages/ExploreDeliveries";
 import PostDeliveries from "./pages/PostDeliveries";
+import MyDeliveries from "./pages/MyDeliveries";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { ToastProvider } from "./context/ToastContext";
 import TermsCondition from "./pages/settings/TermsCondition";
@@ -68,6 +69,14 @@ const App = () => {
           element={
             <ProtectedRoute>
               <PostDeliveries />
+            </ProtectedRoute>
+          }
+      />
+      <Route
+          path="/my-deliveries"
+          element={
+            <ProtectedRoute>
+              <MyDeliveries />
             </ProtectedRoute>
           }
       />

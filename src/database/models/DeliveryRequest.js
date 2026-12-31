@@ -44,6 +44,11 @@ const DeliveryRequestSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    urgency: {
+      type: String,
+      enum: ['Normal', 'Urgent'],
+      default: 'Normal',
+    },
     status: {
       type: String,
       enum: ['pending', 'accepted', 'in-progress', 'completed', 'cancelled'],
@@ -61,6 +66,31 @@ const DeliveryRequestSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    pickedUpAt: {
+      type: Date,
+      default: null,
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    cancellationReason: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: '',
+    },
+    cancelledBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    cancellationHistory: [{
+      actor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+      action: { type: String, enum: ['sender_cancelled', 'partner_released'], required: true },
+      reason: { type: String, trim: true, maxlength: 300, default: '' },
+      createdAt: { type: Date, default: Date.now },
+    }],
     packageDetails: {
       size: {
         type: String,

@@ -178,6 +178,14 @@ const UserSchema = new mongoose.Schema(
 );
 
 // Add method to check verification status
+// Verification is the source of truth for delivery eligibility.
+UserSchema.pre('validate', function(next) {
+  const approved = this.verificationStatus === 'Approved';
+  this.isDeliveryPartner = approved;
+  this.set('partnerDetails.approved', approved);
+  next();
+});
+
 UserSchema.methods.checkVerificationStatus = async function() {
   const docs = this.verificationDocuments;
   const allDocsSubmitted = docs.governmentId.path && 
@@ -199,6 +207,8 @@ UserSchema.methods.checkVerificationStatus = async function() {
     this.verificationStatus = 'Not Submitted';
   }
   
+  this.isDeliveryPartner = this.verificationStatus === 'Approved';
+  this.partnerDetails.approved = this.isDeliveryPartner;
   return this.save();
 };
 
@@ -243,7 +253,7 @@ UserSchema.methods.updateVerificationDocument = async function(docType, path) {
     uploadedAt: new Date(),
     status: 'Approved', // Auto-approve
   };
-  return this.save();
+  return this.checkVerificationStatus();
 };
 
 const User = mongoose.model('User', UserSchema);

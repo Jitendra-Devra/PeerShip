@@ -7,6 +7,8 @@ import { protect } from './src/middleware/authMiddleware.js';
 import connectDB from './src/database/dbConnect.js';
 import authRoutes from './src/api/routes/authRoutes.js';
 import vehicleRoutes from './src/api/routes/vehicleRoutes.js';
+import dashboardRoutes from './src/api/routes/dashboardRoutes.js';
+import deliveryRoutes from './src/api/routes/deliveryRoutes.js';
 import passport from 'passport';
 import session from 'express-session';
 import cookieParser from 'cookie-parser';
@@ -33,7 +35,7 @@ app.use(express.json());
 app.use(cors({
   origin: ['http://localhost:5173'],
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   exposedHeaders: ['Content-Disposition']
 }));
@@ -63,6 +65,8 @@ configurePassport(passport);
 // Mount routes
 app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/deliveries', deliveryRoutes);
 
 // Cross-Origin security headers (optional but useful)
 app.use((req, res, next) => {
